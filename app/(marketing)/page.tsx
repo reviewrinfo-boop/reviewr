@@ -145,7 +145,7 @@ function V3Nav() {
         <div className="hidden sm:flex items-center gap-4">
           <Link href="/login" className="text-ink/80 hover:text-ink transition-colors">Log in</Link>
           <Link href="/signup" className="bg-ink text-white rounded-full px-4 py-1.5 hover:bg-black transition">
-            Start free
+            Get Reviewr
           </Link>
         </div>
         <button
@@ -169,7 +169,7 @@ function V3Nav() {
           <Link href="/login" onClick={close} className="block py-2 text-ink/85">Log in</Link>
           <Link href="/signup" onClick={close}
             className="mt-2 block text-center bg-ink text-white rounded-full py-2.5 font-medium">
-            Start free
+            Get Reviewr
           </Link>
         </div>
       )}
@@ -223,13 +223,13 @@ export default function LandingPage() {
           </p>
           <div className="mt-9 flex items-center justify-center gap-3">
             <Link href="/signup" className="bg-ink text-white rounded-full px-8 py-3.5 text-[16px] font-medium hover:bg-black hover:scale-[1.02] transition">
-              Start free
+              Get Reviewr
             </Link>
             <a href="#how" className="text-live text-[16px] font-medium hover:underline underline-offset-4">
               See how it works
             </a>
           </div>
-          <p className="mt-4 text-[13px] text-mist">Free 14-day trial · No card · 2-minute setup</p>
+          <p className="mt-4 text-[13px] text-mist">One plan · €23/month</p>
         </Rise>
         <div className="mt-16">
           <Phone />
@@ -389,44 +389,23 @@ export default function LandingPage() {
               Reviewr costs less than one of them.
             </p>
           </Rise>
-          <div className="mt-12 grid sm:grid-cols-2 gap-4 max-w-2xl mx-auto">
+          <div className="mt-12 max-w-md mx-auto">
             <Rise>
-              <div className="bg-white rounded-3xl p-8 h-full flex flex-col">
-                <p className="text-[13px] font-semibold text-mist uppercase tracking-wide">Solo</p>
-                <p className="mt-3 text-[46px] font-semibold tracking-tightest">€19<span className="text-[17px] text-mist font-normal">/mo</span></p>
-                <ul className="mt-5 space-y-2.5 text-[15px] text-ink/80 flex-1">
-                  <li>1 location</li>
-                  <li>Unlimited replies, 30+ languages</li>
-                  <li>WhatsApp + email alerts</li>
-                  <li>Cancel anytime</li>
+              <div className="bg-white rounded-3xl p-8 flex flex-col">
+                <p className="text-[13px] font-semibold text-mist uppercase tracking-wide">Reviewr</p>
+                <p className="mt-3 text-[46px] font-semibold tracking-tightest">€23<span className="text-[17px] text-mist font-normal">/mo</span></p>
+                <ul className="mt-5 space-y-2.5 text-[15px] text-ink/80">
+                  <li>One Google Business location</li>
+                  <li>AI-assisted review replies</li>
+                  <li>Review, edit and approve before publishing</li>
+                  <li>Monthly subscription</li>
                 </ul>
-                <Link href="/signup" className="mt-7 text-center rounded-full border border-ink/15 py-3 text-[15px] font-medium hover:bg-fog transition">
-                  Start free
-                </Link>
-              </div>
-            </Rise>
-            <Rise>
-              <div className="bg-ink text-white rounded-3xl p-8 h-full flex flex-col relative overflow-hidden">
-                <span className="absolute top-5 right-5 text-[11px] bg-live rounded-full px-2.5 py-1 font-medium">Most popular</span>
-                <p className="text-[13px] font-semibold text-white/50 uppercase tracking-wide">Growth</p>
-                <p className="mt-3 text-[46px] font-semibold tracking-tightest">€49<span className="text-[17px] text-white/50 font-normal">/mo</span></p>
-                <ul className="mt-5 space-y-2.5 text-[15px] text-white/80 flex-1">
-                  <li>Up to 5 locations</li>
-                  <li>Everything in Solo</li>
-                  <li>Voice learning across locations</li>
-                  <li>Priority support</li>
-                </ul>
-                <Link href="/signup" className="mt-7 text-center rounded-full bg-white text-ink py-3 text-[15px] font-medium hover:bg-white/90 transition">
-                  Start free
+                <Link href="/billing" className="mt-7 text-center rounded-full bg-ink text-white py-3 text-[15px] font-medium hover:bg-black transition">
+                  Get Reviewr
                 </Link>
               </div>
             </Rise>
           </div>
-          <Rise>
-            <p className="mt-8 text-center text-[13px] text-mist">
-              14-day free trial · No card needed · Founding members lock this price for life
-            </p>
-          </Rise>
         </div>
       </section>
 
@@ -441,11 +420,11 @@ export default function LandingPage() {
           <div className="mt-10 divide-y divide-black/5">
             {[
               ["Does anything post without my approval?", "Never. Every single reply waits for your explicit tap. Approve, edit it first, or discard it — those are the only three outcomes."],
-              ["Do I need to give you my Google password?", "No. Setup is pasting your Google Maps link — that's it. You post approved replies from your own Google account, so your login never touches Reviewr."],
+              ["Do I need to give you my Google password?", "No. Connect your Google Business Profile through a secure authorization flow. Reviewr never asks for your Google password."],
               ["What languages does it support?", "30+. The language is detected from the review itself, so a German review gets a German reply and a Slovenian one gets Slovenian — automatically."],
-              ["How fast is a draft ready?", "Under a minute from the review appearing on Google to the draft landing on your WhatsApp or email."],
-              ["What does it cost after the trial?", "€19/month for one location, €49/month for up to five. Cancel anytime, no contracts. Founding members keep their price for life."],
-              ["What if the draft is wrong?", "Tap Edit and change anything before it goes out, or Discard it entirely. Reviewr learns from what you approve, so drafts keep getting closer to how you'd write it."],
+              ["How fast is a draft ready?", "Drafts can be prepared after your reviews have been synchronized."],
+              ["What does it cost?", "€23 per month for one business location."],
+              ["What if the draft is wrong?", "Tap Edit and change anything before it goes out, or Discard it entirely. You remain in control of the final wording."],
             ].map(([q, a]) => (
               <Rise key={q}>
                 <details className="group py-5">
@@ -469,9 +448,9 @@ export default function LandingPage() {
             <br />to worry about.
           </h2>
           <Link href="/signup" className="mt-9 inline-block bg-ink text-white rounded-full px-9 py-4 text-[17px] font-medium hover:bg-black hover:scale-[1.02] transition">
-            Start free — 2 minutes
+            Get Reviewr
           </Link>
-          <p className="mt-4 text-[13px] text-mist">No card · No Google login · Cancel anytime</p>
+          <p className="mt-4 text-[13px] text-mist">One location · Monthly subscription</p>
         </Rise>
       </section>
 
