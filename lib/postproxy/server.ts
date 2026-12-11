@@ -6,7 +6,7 @@ export type PostproxyComment = {
   external_id: string | null
   parent_external_id: string | null
   placement_id: string
-  body: string
+  body: string | null
   status: 'synced' | 'pending' | 'published' | 'failed' | 'failed_waiting_for_retry'
   error?: string | null
   author_username: string | null
@@ -71,7 +71,7 @@ export async function initializeGoogleConnection(groupId: string, redirectUrl: s
   return url.toString()
 }
 
-export async function listReviews(connection: Connection, page = 0, perPage = 20) {
+export async function listReviews(connection: Connection, page = 1, perPage = 20) {
   const result = await request<{ total: number; page: number; per_page: number; data: PostproxyComment[] }>(
     commentsPath(connection, undefined, { placement_id: connection.placement_id, page: String(page), per_page: String(perPage) }),
   )
@@ -106,4 +106,30 @@ export async function getReply(connection: Connection, replyId: string) {
     throw new Error('Reply does not belong to this location')
   }
   return reply
+}
+
+export type PostproxyProfile = { id: string; name: string; platform: string; profile_group_id: string; status?: string }
+export type PostproxyPlacement = { id: string; name: string; profile_group_id?: string; metadata?: { place_id?: string } }
+
+export async function listGoogleProfiles(groupId: string) {
+  const result = await request<{ data?: PostproxyProfile[]; targets?: PostproxyProfile[] }>(
+    '/profiles?' + new URLSearchParams({ profile_group_id: groupId }),
+  )
+  const profiles = result.data ?? result.targets
+  if (!Array.isArray(profiles)) throw new Error('Unexpected profiles response')
+  return profiles.filter(p => p.platform === 'google_business' && p.profile_group_id === groupId &&
+    (!p.status || p.status === 'active'))
+}
+
+export async function listGooglePlacements(groupId: string, profileId: string) {
+  const profiles = await listGoogleProfiles(groupId)
+  if (!profiles.some(p => p.id === profileId)) throw new Error('Profile not in this group')
+  const result = await request<{ data?: PostproxyPlacement[]; placements?: PostproxyPlacement[] }>(
+    '/profiles/' + enc(profileId) + '/placements?' + new URLSearchParams({ profile_group_id: groupId }),
+  )
+  const placements = result.data ?? result.placements
+  if (!Array.isArray(placements)) throw new Error('Unexpected placements response')
+  return placements.filter(p => typeof p.id === 'string' &&
+    /^accounts\/[^/]+\/locations\/[^/]+$/.test(p.id) &&
+    (!p.profile_group_id || p.profile_group_id === groupId))
 }
