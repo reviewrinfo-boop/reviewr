@@ -3,6 +3,7 @@ import { createAdminClient } from '@/lib/supabase/admin'
 import { redirect } from 'next/navigation'
 import { Suspense } from 'react'
 import { DashboardClient } from './dashboard-client'
+import { PostproxyDashboard } from './postproxy-dashboard'
 import type { Business, Review } from '@/lib/types'
 
 export default async function DashboardPage() {
@@ -46,6 +47,14 @@ export default async function DashboardPage() {
   const { data: businesses } = await businessQuery
 
   if (!businesses || businesses.length === 0) redirect('/connect')
+
+  // New provider connections are stored server-side and never trusted from browser input.
+  if (!isManager) {
+    const { data: connection } = await admin.from('reviewr_postproxy_connections')
+      .select('business_id').eq('user_id', user.id).maybeSingle()
+    const connectedBusiness = businesses.find((b: Business) => b.id === connection?.business_id)
+    if (connectedBusiness) return <PostproxyDashboard businessName={connectedBusiness.business_name} />
+  }
 
   const businessIds = businesses.map((b: Business) => b.id)
 
