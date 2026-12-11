@@ -25,11 +25,23 @@ export async function GET(request: NextRequest) {
     if (business.error) throw business.error
     if (!business.data) return json({ error: 'Business not active' }, 403)
     const result = await listReviews(c, page, 20)
+    const beta = (process.env.REVIEWR_BETA_USER_IDS ?? '').split(',').map(s=>s.trim()).includes(user.id)
+    const drafts = new Map<string,{status:string;draft:string|null;approvedText:string|null}>()
+    if (beta && result.data.length) {
+      const ledger = await admin.from('reviewr_postproxy_replies').select('review_id,status,draft,approved_text')
+        .eq('user_id',user.id).eq('placement_id',c.placement_id).in('review_id',result.data.map(r=>r.id))
+      if (ledger.error) throw ledger.error
+      for (const row of ledger.data ?? []) drafts.set(row.review_id,{
+        status:row.status,draft:row.draft,approvedText:row.approved_text,
+      })
+    }
     return json({
+      beta, liveReplies: beta && process.env.REVIEWR_ENABLE_LIVE_REPLIES === 'true',
       total: result.total, page: result.page, perPage: result.per_page,
       reviews: result.data.map(r => ({
         id: r.id, rating: r.platform_data?.star_rating ?? null, text: r.body,
         reviewer: r.author_username, date: r.posted_at ?? r.created_at,
+        draftState: drafts.get(r.id) ?? null,
         replies: (r.replies ?? []).map(reply => ({
           id: reply.id, text: reply.body, status: reply.status,
         })),
