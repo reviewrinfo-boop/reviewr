@@ -74,62 +74,8 @@ export async function POST(
     return NextResponse.json({ ok: true })
   }
 
-  // approve or edit_and_post — call n8n webhook
-  const n8nUrl = process.env.N8N_WEBHOOK_URL
-  let n8nFailed = false
-
-  if (n8nUrl) {
-    try {
-      const res = await fetch(n8nUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          action,
-          review_id: params.id,
-          final_reply: final_reply ?? review.draft_reply,
-          business_id: review.business_id,
-        }),
-      })
-      if (!res.ok) n8nFailed = true
-    } catch {
-      n8nFailed = true
-    }
-  }
-
-  // Update review status in Supabase
-  await supabase
-    .from('reviews')
-    .update({
-      status: n8nFailed ? 'pending_approval' : 'posted',
-      final_reply: final_reply ?? review.draft_reply,
-      posted_at: n8nFailed ? null : now,
-    })
-    .eq('id', params.id)
-
-  // Append final_reply to businesses.past_responses (max 20 entries)
-  if (!n8nFailed) {
-    const postedReply = final_reply ?? review.draft_reply
-    const { data: biz } = await supabase
-      .from('businesses')
-      .select('past_responses')
-      .eq('id', review.business_id)
-      .single()
-
-    const existing: string[] = biz?.past_responses ?? []
-    const updated = [...existing, postedReply].slice(-20)
-
-    await supabase
-      .from('businesses')
-      .update({ past_responses: updated })
-      .eq('id', review.business_id)
-  }
-
-  if (n8nFailed) {
-    return NextResponse.json({
-      ok: true,
-      warning: 'Reply saved but posting to Google may be delayed. The n8n workflow could not be reached.',
-    })
-  }
-
-  return NextResponse.json({ ok: true })
+  // Legacy publishing is disabled on this migration branch. Never mark a review
+  // as posted merely because a webhook was reached. The Postproxy approval
+  // endpoint will track the provider's actual published status.
+  return NextResponse.json({ error: 'Publishing is unavailable until the verified Google connection is ready.' }, { status: 503 })
 }
