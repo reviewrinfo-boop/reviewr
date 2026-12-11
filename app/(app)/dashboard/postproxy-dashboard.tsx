@@ -1,12 +1,14 @@
 'use client'
 import { useEffect, useState } from 'react'
 import { StarRating } from '@/components/ui/star-rating'
+import { ReplyEditor, type DraftState } from './reply-editor'
 
-type Review = { id:string; rating:number|null; text:string|null; reviewer:string|null; date:string; replies:{id:string;text:string|null;status:string}[] }
-type Page = { total:number; page:number; perPage:number; reviews:Review[] }
+type Review = { id:string; rating:number|null; text:string|null; reviewer:string|null; date:string; draftState:DraftState|null; replies:{id:string;text:string|null;status:string}[] }
+type Page = { beta:boolean; liveReplies:boolean; total:number; page:number; perPage:number; reviews:Review[] }
 export function PostproxyDashboard({ businessName }: {businessName:string}) {
   const [data,setData] = useState<Page|null>(null)
   const [page,setPage] = useState(1)
+  const [revision,setRevision] = useState(0)
   const [loading,setLoading] = useState(true)
   const [error,setError] = useState('')
   useEffect(() => {
@@ -18,7 +20,7 @@ export function PostproxyDashboard({ businessName }: {businessName:string}) {
       .catch(e => { if (!controller.signal.aborted) setError(e instanceof Error ? e.message : 'Napaka pri nalaganju.') })
       .finally(() => { if (!controller.signal.aborted) setLoading(false) })
     return () => controller.abort()
-  },[page])
+  },[page,revision])
   return (
     <div className="min-h-screen bg-[#f5f5f7] p-5 md:p-10 text-[#1d1d1f]">
       <div className="max-w-4xl mx-auto">
@@ -44,6 +46,11 @@ export function PostproxyDashboard({ businessName }: {businessName:string}) {
                 <p className="text-sm leading-relaxed">{review.text ?? 'Ocena brez besedila.'}</p>
                 {published ? <div className="mt-4 rounded-xl bg-[#f5f5f7] p-4"><p className="text-xs font-semibold text-[#6e6e73] mb-2">Objavljen odgovor</p><p className="text-sm">{published.text}</p></div> :
                   <p className="mt-4 text-xs font-medium text-[#6e6e73]">{pending ? 'Objava v teku' : 'Brez objavljenega odgovora'}</p>}
+                {data.beta && !published && !pending && (!review.replies.length || review.draftState) &&
+                  <ReplyEditor key={review.id+':'+revision} reviewId={review.id} initial={review.draftState}
+                    liveReplies={data.liveReplies} onRefresh={()=>setRevision(n=>n+1)} />}
+                {data.beta && pending && <button type="button" onClick={()=>setRevision(n=>n+1)}
+                  className="mt-3 text-sm text-[#0071e3]">Osveži stanje</button>}
               </article>
             })}
             {!data.reviews.length && <p className="text-sm text-[#6e6e73]">Ni še sinhroniziranih ocen.</p>}
